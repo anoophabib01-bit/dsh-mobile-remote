@@ -1,0 +1,50 @@
+# dsh-mobile-remote — Cordis patch layer
+#
+# A top-level YAML array of loader patch entries. This file is the installable
+# plugin: it is declared by package.json's `dsh.bundle.patch` field, so
+# installing this package into a dsh profile (`dsh plugin --profile web add ...`)
+# applies this patch automatically at boot.
+#
+# What it does
+# ------------
+# The DeepSeek Harness Web GUI binds to 127.0.0.1:3080 (loopback) by default and
+# the /api browser-trust fence only accepts loopback authorities (DNS-rebinding
+# protection). To reach the GUI from a phone over a Tailscale tailnet, the
+# tailnet host (e.g. `jin.xxx.ts.net`) must be added to that trust fence, or the
+# API returns HTTP 403.
+#
+# This patch rewrites the `connection` row's trustedHosts to:
+#   * read the tailnet host from the DSH_TAILNET_HOST environment variable
+#     (written by scripts/setup.ps1 or scripts/setup.sh), then
+#   * merge it with the runtime-trusted hosts (LAN IPs + any --trusted-host).
+#
+# Security notes
+# --------------
+#   * This does NOT change the webserver bind. The harness stays on loopback;
+#     `tailscale serve` is what publishes port 3080 into the tailnet.
+#   * trustedHosts is a DNS-rebinding fence, NOT authentication. Sensitive
+#     operations (settings / credentials / presets) remain loopback-only.
+#   * Do not enable Tailscale "funnel" — that would expose the console to the
+#     public internet.
+#
+# Row `connection` comes from @deepseek-ai/dsh-web-app; the loader replaces the
+# targeted row's whole `config`, so this restates the single key it owns.
+
+- id: connection
+  config:
+    # DSH_TAILNET_HOST is the bare authority (host or host:port), no scheme,
+    # no trailing slash — e.g. "jin.xxx.ts.net". The setup scripts strip it
+    # from the URL `tailscale serve` prints.
+    #
+    # Deduped merge so a user who also passes `--trusted-host jin.xxx.ts.net`
+    # doesn't get a duplicate entry.
+    trustedHosts: !!js >-
+      (() => {
+        const extra = process.env.DSH_TAILNET_HOST
+          ? [process.env.DSH_TAILNET_HOST]
+          : [];
+        const base = ctx.webRuntime?.trustedHosts ?? [];
+        return [...extra, ...base].filter(
+          (h, i, a) => h && a.indexOf(h) === i,
+        );
+      })()

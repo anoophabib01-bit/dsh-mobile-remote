@@ -1,0 +1,40 @@
+{
+  "name": "dsh-mobile-remote",
+  "version": "0.1.0",
+  "description": "Publish the DeepSeek Harness Web console to your phone over an encrypted Tailscale tailnet. Installable dsh plugin bundle + cross-platform setup scripts.",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "mobile",
+    "remote",
+    "tailscale",
+    "phone"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "files": [
+    "cordis.patch.yml",
+    "index.js",
+    "config/cordis.patch.yml.example",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anoophabib01-bit/dsh-mobile-remote.git"
+  },
+  "scripts": {
+    "verify:patch": "node scripts/verify-patch.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

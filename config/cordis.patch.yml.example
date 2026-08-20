@@ -1,0 +1,20 @@
+# dsh-mobile-remote — manual trusted-host patch example
+#
+# For users who install the plugin but prefer to set the tailnet host manually
+# (without the setup scripts writing DSH_TAILNET_HOST), or who want to see the
+# exact row the plugin patches. This is the equivalent of cordis.patch.yml with
+# the value written in place instead of read from the environment.
+#
+# To use manually: copy this file to %DSH_HOME%/profiles/web/cordis.patch.yml
+# (Windows) or $DSH_HOME/profiles/web/cordis.patch.yml (macOS/Linux), replacing
+# jin.xxx.ts.net with the URL `tailscale serve` printed for you (strip the
+# scheme and trailing slash). Then restart dsh.
+#
+# NOTE: a profile patch REPLACES the whole config of the targeted row. If you
+# also rely on the plugin bundle, do not keep both layers targeting `connection`
+# — pick one. The `...ctx.webRuntime.trustedHosts` spread preserves the
+# runtime-derived LAN hosts and any --trusted-host extras.
+
+- id: connection
+  config:
+    trustedHosts: !!js "['jin.xxx.ts.net', ...ctx.webRuntime.trustedHosts]"

@@ -1,0 +1,18 @@
+# Node
+node_modules/
+*.log
+
+# Tailscale / dsh runtime
+.dsh/
+.env
+.env.local
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Build artifacts (none expected for a patch-only bundle, kept for safety)
+dist/
+lib/
